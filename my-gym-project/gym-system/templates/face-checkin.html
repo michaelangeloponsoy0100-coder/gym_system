@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Face Check-in - Biboy Fitness</title>
+  
+  <script defer src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+
+  <style>
+    :root {
+      --bg-dark: #0b1c2d;
+      --card-dark: #12263f;
+      --blue-main: #1e88e5;
+      --blue-light: #64b5f6;
+      --text-light: #e3f2fd;
+      --text-muted: #90caf9;
+      --success: #4caf50;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      font-family: 'Segoe UI', sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card-dark);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      max-width: 700px;
+      width: 100%;
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, var(--blue-main), var(--blue-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .video-container {
+      position: relative;
+      margin: 20px 0;
+      border-radius: 15px;
+      overflow: hidden;
+      background: #000;
+      max-width: 640px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    #video {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .status {
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 15px;
+      font-weight: 600;
+      font-size: 18px;
+    }
+
+    .status.loading {
+      background: rgba(255, 193, 7, 0.2);
+      color: #ffc107;
+    }
+
+    .status.success {
+      background: rgba(76, 175, 80, 0.2);
+      color: #4caf50;
+      animation: pulse 0.5s ease-in-out;
+    }
+
+    .status.error {
+      background: rgba(244, 67, 54, 0.2);
+      color: #f44336;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .btn {
+      padding: 15px 40px;
+      margin: 10px;
+      border: none;
+      border-radius: 30px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-size: 16px;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .match-info {
+      margin-top: 20px;
+      padding: 20px;
+      background: rgba(76, 175, 80, 0.1);
+      border-radius: 15px;
+      display: none;
+    }
+
+    .match-info.show {
+      display: block;
+      animation: slideIn 0.5s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .match-info h2 {
+      color: var(--success);
+      margin-bottom: 15px;
+    }
+
+    .match-info p {
+      font-size: 18px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🎯 Face Check-in</h1>
+    <p>Position your face in the frame for automatic check-in</p>
+
+    <div class="video-container">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="overlay"></canvas>
+    </div>
+
+    <div id="status" class="status loading">🔄 Loading face recognition...</div>
+
+    <div id="matchInfo" class="match-info">
+      <h2>✅ Check-in Successful!</h2>
+      <p><strong>Welcome back, <span id="memberName"></span>!</strong></p>
+      <p>Time: <span id="checkTime"></span></p>
+    </div>
+
+    <div>
+      <a href="/user-dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('overlay');
+    const status = document.getElementById('status');
+    const matchInfo = document.getElementById('matchInfo');
+    const memberName = document.getElementById('memberName');
+    const checkTime = document.getElementById('checkTime');
+
+    let labeledDescriptors = [];
+    let isProcessing = false;
+
+    // Load models and start
+    Promise.all([
+      faceapi.nets.tinyFaceDetector.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model'),
+      faceapi.nets.faceLandmark68Net.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model'),
+      faceapi.nets.faceRecognitionNet.loadFromUri('https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model')
+    ]).then(loadRegisteredFaces).catch(err => {
+      status.textContent = '❌ Error loading: ' + err.message;
+      status.className = 'status error';
+    });
+
+    async function loadRegisteredFaces() {
+      try {
+        const response = await fetch('/face-get-all');
+        const data = await response.json();
+
+        if (!data.success || data.faces.length === 0) {
+          status.textContent = '⚠️ No registered faces found';
+          status.className = 'status error';
+          return;
+        }
+
+        labeledDescriptors = data.faces.map(face => {
+          const descriptors = face.descriptors.map(d => new Float32Array(d));
+          return new faceapi.LabeledFaceDescriptors(face.username, descriptors);
+        });
+
+        startVideo();
+      } catch (err) {
+        status.textContent = '❌ Error loading faces: ' + err.message;
+        status.className = 'status error';
+      }
+    }
+
+    async function startVideo() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ 
+          video: { facingMode: 'user', width: 640, height: 480 } 
+        });
+        video.srcObject = stream;
+        status.textContent = '👀 Looking for faces...';
+        status.className = 'status loading';
+        recognizeFaces();
+      } catch (err) {
+        status.textContent = '❌ Camera access denied';
+        status.className = 'status error';
+      }
+    }
+
+    async function recognizeFaces() {
+      const displaySize = { width: video.videoWidth, height: video.videoHeight };
+      canvas.width = displaySize.width;
+      canvas.height = displaySize.height;
+
+      const faceMatcher = new faceapi.FaceMatcher(labeledDescriptors, 0.6);
+
+      setInterval(async () => {
+        if (isProcessing) return;
+
+        const detections = await faceapi.detectAllFaces(
+          video,
+          new faceapi.TinyFaceDetectorOptions()
+        ).withFaceLandmarks().withFaceDescriptors();
+
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (detections.length > 0) {
+          detections.forEach(detection => {
+            const box = detection.detection.box;
+            const result = faceMatcher.findBestMatch(detection.descriptor);
+
+            // Draw box
+            ctx.strokeStyle = result.label === 'unknown' ? '#f44336' : '#4caf50';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(box.x, box.y, box.width, box.height);
+
+            // Draw label
+            ctx.fillStyle = result.label === 'unknown' ? '#f44336' : '#4caf50';
+            ctx.fillRect(box.x, box.y - 30, box.width, 30);
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText(result.label, box.x + 5, box.y - 10);
+
+            // Auto check-in if recognized
+            if (result.label !== 'unknown' && !isProcessing) {
+              performCheckIn(result.label);
+            }
+          });
+        }
+      }, 100);
+    }
+
+    async function performCheckIn(username) {
+      isProcessing = true;
+      status.textContent = '⏳ Processing check-in...';
+      status.className = 'status loading';
+
+      try {
+        const response = await fetch('/face-checkin-save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          status.textContent = '✅ ' + result.message;
+          status.className = 'status success';
+          
+          memberName.textContent = username;
+          checkTime.textContent = new Date().toLocaleTimeString();
+          matchInfo.classList.add('show');
+
+          // Redirect after 3 seconds
+          setTimeout(() => {
+            window.location.href = '/user-dashboard';
+          }, 3000);
+        } else {
+          status.textContent = '⚠️ ' + result.error;
+          status.className = 'status error';
+          isProcessing = false;
+        }
+      } catch (err) {
+        status.textContent = '❌ Check-in failed: ' + err.message;
+        status.className = 'status error';
+        isProcessing = false;
+      }
+    }
+  </script>
+</body>
+</html>

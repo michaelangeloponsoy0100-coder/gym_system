@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Billing & Payments - Biboy Fitness</title>
+
+<style>
+:root {
+    --bg-dark: #0b1c2d;
+    --card-dark: #12263f;
+    --blue-main: #1e88e5;
+    --blue-light: #64b5f6;
+    --text-light: #e3f2fd;
+    --text-muted: #90caf9;
+    --green: #2ecc71;
+    --yellow: #f1c40f;
+    --red: #ff6b6b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* HEADER */
+.header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(135deg, #0d47a1, #1e88e5);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    z-index: 1000;
+}
+.menu-toggle { font-size: 26px; cursor: pointer; margin-right: 15px; color: white; }
+.header-brand { font-size: 20px; font-weight: bold; color: white; }
+.logout { margin-left: auto; color: white; text-decoration: none; }
+
+/* SIDEBAR */
+.sidebar {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    width: 230px;
+    height: 100%;
+    background: var(--card-dark);
+    padding: 20px 10px;
+    transition: transform 0.3s ease;
+}
+.sidebar a {
+    display: block;
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+.sidebar a:hover,
+.sidebar a.active { background: var(--blue-main); color: white; transform: translateX(6px); }
+
+/* MAIN */
+.main { margin-left: 230px; padding: 90px 25px 25px; }
+
+/* CARD */
+.card {
+    background: var(--card-dark);
+    padding: 30px;
+    border-radius: 18px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.45);
+    margin-bottom: 30px;
+}
+.card h3 { margin-top: 0; color: white; }
+
+/* BILLING FORM */
+.billing-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+.form-group { display: flex; flex-direction: column; }
+.form-group label { color: var(--text-muted); font-weight: 600; margin-bottom: 6px; font-size: 13px; }
+.form-group input,
+.form-group select {
+    background: #0b1c2d;
+    color: white;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--blue-main);
+}
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    box-shadow: 0 0 10px var(--blue-main);
+}
+.full-width { grid-column: span 3; }
+
+/* BUTTON */
+.btn-primary {
+    background: linear-gradient(135deg, var(--blue-main), var(--blue-light));
+    color: white;
+    border: none;
+    padding: 14px;
+    font-size: 15px;
+    border-radius: 30px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+.btn-primary:hover {
+    transform: translateY(-3px) scale(1.04);
+    box-shadow: 0 12px 25px rgba(30,136,229,0.6);
+}
+
+/* TABLE */
+.table-container { 
+    max-height: 500px; 
+    overflow-y: auto; 
+    overflow-x: auto;
+    border-radius: 15px; 
+}
+table { 
+    width: 100%; 
+    border-collapse: collapse;
+    min-width: 1000px;
+}
+table th { 
+    background: linear-gradient(135deg, #0d47a1, #1e88e5);
+    color: white; 
+    padding: 12px 10px; 
+    position: sticky; 
+    top: 0;
+    text-align: left;
+    font-size: 13px;
+    white-space: nowrap;
+    z-index: 10;
+}
+table td { 
+    padding: 12px 10px; 
+    border-bottom: 1px solid rgba(30,136,229,0.2);
+    color: var(--text-light);
+    font-size: 13px;
+}
+table tr:hover { background: rgba(30,136,229,0.15); }
+
+/* BADGES */
+.badge { 
+    padding: 5px 12px; 
+    border-radius: 15px; 
+    font-size: 12px; 
+    font-weight: 600;
+    display: inline-block;
+}
+.badge-paid { background: var(--green); color: white; }
+.badge-unpaid { background: var(--yellow); color: #333; }
+
+/* PENALTY STYLES */
+.penalty-amount {
+    color: var(--red);
+    font-weight: bold;
+}
+.days-overdue {
+    color: var(--red);
+    font-weight: bold;
+    font-size: 12px;
+}
+.total-amount {
+    font-weight: bold;
+    color: #64b5f6;
+    font-size: 14px;
+}
+
+/* MESSAGE */
+.success-msg { 
+    background: rgba(46, 204, 113, 0.2);
+    color: var(--green); 
+    font-weight: 600; 
+    margin-bottom: 15px;
+    padding: 12px 20px;
+    border-radius: 10px;
+    border-left: 4px solid var(--green);
+}
+
+/* FOOTER */
+.footer { 
+    margin-left: 230px; 
+    text-align: center; 
+    padding: 15px; 
+    color: var(--text-muted); 
+    font-size: 14px; 
+}
+
+/* MOBILE */
+@media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.active { transform: translateX(0); }
+    .main, .footer { margin-left: 0; }
+    .billing-form { grid-template-columns: 1fr; }
+    .full-width { grid-column: span 1; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <span class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('active')">☰</span>
+    <span class="header-brand">Biboy Fitness</span>
+    <a class="logout" href="/">Logout</a>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+        <a href="/members">🏋️ Members</a>
+        <a href="/plans">📋 Accounts</a>
+        <a href="/attendance">🕒 Attendance</a>
+        <a href="/billing">💳 Billing</a>
+        <a href="/coaches">👨‍🏫 Coaches</a>
+    </div>
+
+<!-- MAIN -->
+<div class="main">
+    <h2 style="color: white; font-size: 28px; margin-bottom: 25px;">Billing & Payments</h2>
+
+    {{if .Message}}
+    <div class="success-msg">{{.Message}}</div>
+    {{end}}
+
+    <!-- CREATE BILLING -->
+    <div class="card">
+        <h3>Create New Billing</h3>
+        <form method="POST" action="/billing" class="billing-form">
+            <div class="form-group">
+                <label>Select Member</label>
+                <select name="username" required>
+                    <option value="">--Select Member--</option>
+                    {{range .Members}}
+                    <option value="{{.Email}}">{{.FirstName}} {{.LastName}} ({{.Email}})</option>
+                    {{end}}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Plan</label>
+                <select id="plan" name="period" onchange="setAmountAndDates()" required>
+                    <option value="">--Select Plan--</option>
+                    <option value="Basic Plan">Basic Plan</option>
+                    <option value="Premium Plan">Premium Plan</option>
+                    <option value="VIP Plan">VIP Plan</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Amount (₱)</label>
+                <input type="text" id="amount" name="amount" readonly required>
+            </div>
+
+            <div class="form-group">
+                <label>Start Date</label>
+                <input type="date" id="start_date" name="start_date" onchange="setAmountAndDates()" required>
+            </div>
+
+            <div class="form-group">
+                <label>End Date</label>
+                <input type="date" id="end_date" name="end_date" readonly required>
+            </div>
+
+            <div class="form-group full-width">
+                <button type="submit" class="btn-primary">Create Billing</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- BILLING RECORDS -->
+    <div class="card">
+        <h3>Billing Records</h3>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Base Amount</th>
+                        <th>Penalty</th>
+                        <th>Total Amount</th>
+                        <th>Plan</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Status</th>
+                        <th>Days Overdue</th>
+                        <th>Method</th>
+                        <th>Paid At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Bills}}
+                    <tr>
+                        <td>{{.ID}}</td>
+                        <td>{{.User}}</td>
+                        <td>₱{{printf "%.2f" .Amount}}</td>
+                        <td>
+                            {{if gt .PenaltyAmount 0.0}}
+                                <span class="penalty-amount">₱{{printf "%.2f" .PenaltyAmount}}</span>
+                            {{else}}
+                                ₱0.00
+                            {{end}}
+                        </td>
+                        <td class="total-amount">₱{{printf "%.2f" .TotalAmount}}</td>
+                        <td>{{.Plan}}</td>
+                        <td>{{.StartDate}}</td>
+                        <td>{{.EndDate}}</td>
+                        <td>
+                            {{if eq .Status "Paid"}}
+                                <span class="badge badge-paid">Paid</span>
+                            {{else}}
+                                <span class="badge badge-unpaid">Unpaid</span>
+                            {{end}}
+                        </td>
+                        <td>
+                            {{if gt .DaysOverdue 0}}
+                                <span class="days-overdue">{{.DaysOverdue}} days</span>
+                            {{else}}
+                                -
+                            {{end}}
+                        </td>
+                        <td>{{.Method}}</td>
+                        <td>{{.PaidAt}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+    &copy; 2025 Biboy Fitness Management System
+</div>
+
+<script>
+function setAmountAndDates() {
+    const plan = document.getElementById("plan").value;
+    const startDateInput = document.getElementById("start_date");
+    const endDateInput = document.getElementById("end_date");
+    const amountInput = document.getElementById("amount");
+
+    // Set amount based on plan
+    let amount = 0;
+    if (plan === "Basic Plan") amount = 500;
+    else if (plan === "Premium Plan") amount = 1200;
+    else if (plan === "VIP Plan") amount = 2000;
+    amountInput.value = amount;
+
+    // Auto-set end date = start date + 1 month
+    const startDate = new Date(startDateInput.value);
+    if (!isNaN(startDate.getTime())) {
+        const endDate = new Date(startDate);
+        endDate.setMonth(endDate.getMonth() + 1);
+        const yyyy = endDate.getFullYear();
+        const mm = String(endDate.getMonth() + 1).padStart(2, "0");
+        const dd = String(endDate.getDate()).padStart(2, "0");
+        endDateInput.value = `${yyyy}-${mm}-${dd}`;
+    }
+}
+</script>
+
+</body>
+</html>

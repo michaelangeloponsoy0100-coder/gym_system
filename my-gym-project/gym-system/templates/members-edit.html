@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Edit Member - Biboy Fitness</title>
+  <script>function toggleSidebar() { document.getElementById("sidebar").classList.toggle("active"); }</script>
+  <style>
+    :root { --bg-dark:#0b1c2d; --card-dark:#12263f; --blue-main:#1e88e5; --blue-light:#64b5f6; --text-light:#e3f2fd; --text-muted:#90caf9; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg-dark); color:var(--text-light); font-family:'Segoe UI',sans-serif; }
+    .header { position:fixed; top:0; width:100%; height:60px; background:linear-gradient(135deg,#0d47a1,#1e88e5); display:flex; align-items:center; padding:0 20px; z-index:1000; }
+    .menu-toggle { font-size:26px; cursor:pointer; margin-right:15px; }
+    .header-brand { font-size:20px; font-weight:bold; }
+    .logout { margin-left:auto; color:white; text-decoration:none; }
+    .sidebar { position:fixed; top:60px; left:0; width:230px; height:100%; background:var(--card-dark); padding:20px 10px; transition:transform 0.3s ease; }
+    .sidebar a { display:block; padding:12px 15px; margin-bottom:8px; color:var(--text-muted); text-decoration:none; border-radius:8px; transition:all 0.3s ease; }
+    .sidebar a:hover { background:var(--blue-main); color:white; transform:translateX(6px); }
+    .main { margin-left:230px; padding:90px 25px 25px; }
+    .card { background:var(--card-dark); padding:25px; border-radius:15px; box-shadow:0 10px 30px rgba(0,0,0,0.4); margin-bottom:30px; }
+    .form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
+    .form-group { display:flex; flex-direction:column; }
+    .form-group label { color:var(--text-muted); font-weight:600; margin-bottom:5px; }
+    .form-group input, .form-group select { background:#0b1c2d; color:white; padding:10px; border-radius:8px; border:1px solid var(--blue-main); width:100%; }
+    .form-group input:focus, .form-group select:focus { outline:none; box-shadow:0 0 10px var(--blue-main); }
+    .btn-primary { margin-top:20px; padding:12px 30px; background:linear-gradient(135deg,var(--blue-main),var(--blue-light)); border:none; border-radius:30px; color:white; font-weight:bold; cursor:pointer; transition:transform 0.3s,box-shadow 0.3s; }
+    .btn-primary:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 15px 30px rgba(30,136,229,0.6); }
+    .footer { text-align:center; padding:15px; color:var(--text-muted); }
+    @media(max-width:768px){ .sidebar{transform:translateX(-100%);} .sidebar.active{transform:translateX(0);} .main{margin-left:0;} .form-grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="menu-toggle" onclick="toggleSidebar()">☰</span>
+    <span class="header-brand">Biboy Fitness</span>
+    <a class="logout" href="/">Logout</a>
+  </div>
+  <div class="sidebar" id="sidebar">
+    <a href="/members">🏋️ Members</a>
+    <a href="/plans">📋 Plans</a>
+    <a href="/attendance">🕒 Attendance</a>
+    <a href="/billing">💳 Billing</a>
+    <a href="/coaches">👨‍🏫 Coaches</a>
+    <a href="/profile">👤 Profile</a>
+  </div>
+  <div class="main">
+    <h1>Edit Member</h1>
+    <div class="card">
+      <h2>Update Member Info</h2>
+      <form method="POST" action="/members-update" id="editMemberForm">
+        <input type="hidden" name="id" value="{{.ID}}" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>First Name</label>
+            <input name="firstname" value="{{.FirstName}}" required maxlength="15" />
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input name="lastname" value="{{.LastName}}" required maxlength="15" />
+          </div>
+          <div class="form-group">
+            <label>DOB</label>
+            <input type="date" name="dob" id="dob" value="{{.DOB}}" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" value="{{.Email}}" maxlength="40" />
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select name="gender">
+              <option value="">Select Gender</option>
+              <option value="Male" {{if eq .Gender "Male"}}selected{{end}}>Male</option>
+              <option value="Female" {{if eq .Gender "Female"}}selected{{end}}>Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input name="phone" id="phone" value="{{.Phone}}" maxlength="11" placeholder="Numbers only" />
+          </div>
+          <div class="form-group">
+            <label>Country</label>
+            <input name="country" value="{{.Country}}" maxlength="30" />
+          </div>
+          <div class="form-group">
+            <label>State</label>
+            <input name="state" value="{{.State}}" maxlength="30" />
+          </div>
+          <div class="form-group">
+            <label>City</label>
+            <input name="city" value="{{.City}}" maxlength="30" />
+          </div>
+          <div class="form-group">
+            <label>Pincode</label>
+            <input name="pincode" id="pincode" value="{{.Pincode}}" maxlength="10" placeholder="Numbers only" />
+          </div>
+          <div class="form-group" style="grid-column:span 3;">
+            <label>Address</label>
+            <input name="address" value="{{.Address}}" maxlength="100" />
+          </div>
+        </div>
+        <input type="submit" class="btn-primary" value="Update Member" />
+      </form>
+    </div>
+  </div>
+  <div class="footer">&copy; 2025 Biboy Fitness Management System</div>
+
+  <script>
+    // Block spaces on ALL text/email inputs
+    document.querySelectorAll('#editMemberForm input[type="text"], #editMemberForm input[type="email"], #editMemberForm input:not([type]):not([hidden])').forEach(input => {
+        input.addEventListener('keydown', e => {
+            if (e.key === ' ' || e.code === 'Space') e.preventDefault();
+        });
+        input.addEventListener('input', function () { this.value = this.value.replace(/\s/g, ''); });
+    });
+
+    // Phone & Pincode — numbers only
+    ['phone','pincode'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('keydown', e => {
+            const allowed = ['Backspace','Delete','Tab','ArrowLeft','ArrowRight','Home','End'];
+            if (!allowed.includes(e.key) && !/^\d$/.test(e.key)) e.preventDefault();
+        });
+        el.addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); });
+    });
+
+    // DOB — no future date
+    document.getElementById('dob').max = new Date().toISOString().split('T')[0];
+  </script>
+</body>
+</html>

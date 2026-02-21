@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Add Member - Biboy Fitness</title>
+  <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  <script>function toggleSidebar() { document.getElementById("sidebar").classList.toggle("active"); }</script>
+  <style>
+    :root { --bg-dark:#0b1c2d; --card-dark:#12263f; --blue-main:#1e88e5; --blue-light:#64b5f6; --text-light:#e3f2fd; --text-muted:#90caf9; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg-dark); color:var(--text-light); font-family:'Segoe UI',sans-serif; }
+    .header { position:fixed; top:0; width:100%; height:60px; background:linear-gradient(135deg,#0d47a1,#1e88e5); display:flex; align-items:center; padding:0 20px; z-index:1000; }
+    .menu-toggle { font-size:26px; cursor:pointer; margin-right:15px; }
+    .header-brand { font-size:20px; font-weight:bold; }
+    .logout { margin-left:auto; color:white; text-decoration:none; }
+    .sidebar { position:fixed; top:60px; left:0; width:230px; height:100%; background:var(--card-dark); padding:20px 10px; transition:transform 0.3s ease; }
+    .sidebar a { display:block; padding:12px 15px; margin-bottom:8px; color:var(--text-muted); text-decoration:none; border-radius:8px; transition:all 0.3s ease; }
+    .sidebar a:hover { background:var(--blue-main); color:white; transform:translateX(6px); }
+    .main { margin-left:230px; padding:90px 25px 25px; }
+    .card { background:var(--card-dark); padding:25px; border-radius:15px; box-shadow:0 10px 30px rgba(0,0,0,0.4); margin-bottom:30px; }
+    .form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:15px; }
+    .form-group { display:flex; flex-direction:column; }
+    .form-group label { color:var(--text-muted); font-weight:600; margin-bottom:5px; }
+    .form-group input, .form-group select { background:#0b1c2d; color:white; padding:10px; border-radius:8px; border:1px solid var(--blue-main); width:100%; }
+    .form-group input:focus, .form-group select:focus { outline:none; box-shadow:0 0 10px var(--blue-main); }
+    .face-section { grid-column:span 3; margin:20px 0; padding:20px; background:rgba(30,136,229,0.1); border-radius:15px; border:2px dashed var(--blue-main); }
+    .face-section h3 { margin-top:0; color:var(--blue-light); }
+    .video-container { position:relative; max-width:500px; width:100%; margin:20px auto; border-radius:15px; overflow:hidden; background:#000; display:none; aspect-ratio:4/3; }
+    .video-container.active { display:block; }
+    #video { width:100%; height:100%; display:block; object-fit:cover; }
+    canvas { position:absolute; top:0; left:0; }
+    .face-status { padding:15px; margin:15px 0; border-radius:10px; text-align:center; font-weight:600; }
+    .face-status.info { background:rgba(33,150,243,0.2); color:var(--blue-light); }
+    .face-status.success { background:rgba(76,175,80,0.2); color:#4caf50; }
+    .face-status.error { background:rgba(244,67,54,0.2); color:#f44336; }
+    .btn-face { padding:12px 30px; margin:10px 5px; border:none; border-radius:30px; font-weight:bold; cursor:pointer; transition:all 0.3s; }
+    .btn-face.primary { background:linear-gradient(135deg,var(--blue-main),var(--blue-light)); color:white; }
+    .btn-face.primary:hover { transform:translateY(-2px); box-shadow:0 10px 25px rgba(30,136,229,0.5); }
+    .btn-face:disabled { opacity:0.5; cursor:not-allowed; }
+    .btn-primary { margin-top:20px; padding:12px 30px; background:linear-gradient(135deg,var(--blue-main),var(--blue-light)); border:none; border-radius:30px; color:white; font-weight:bold; cursor:pointer; transition:transform 0.3s,box-shadow 0.3s; }
+    .btn-primary:hover { transform:translateY(-3px) scale(1.05); box-shadow:0 15px 30px rgba(30,136,229,0.6); }
+    .btn-primary:disabled { opacity:0.5; cursor:not-allowed; }
+    .footer { text-align:center; padding:15px; color:var(--text-muted); }
+    @media(max-width:768px){ .sidebar{transform:translateX(-100%);} .sidebar.active{transform:translateX(0);} .main{margin-left:0;} .form-grid{grid-template-columns:1fr;} .face-section{grid-column:span 1;} }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="menu-toggle" onclick="toggleSidebar()">☰</span>
+    <span class="header-brand">Biboy Fitness</span>
+    <a class="logout" href="/">Logout</a>
+  </div>
+  <div class="sidebar" id="sidebar">
+    <a href="/members">🏋️ Members</a>
+    <a href="/plans">📋 Accounts</a>
+    <a href="/attendance">🕒 Attendance</a>
+    <a href="/billing">💳 Billing</a>
+    <a href="/coaches">👨‍🏫 Coaches</a>
+  </div>
+  <div class="main">
+    <h1>Add New Member</h1>
+    <div class="card">
+      <h2>Member Information</h2>
+      <form id="memberForm" method="POST" action="/members-add">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>First Name *</label>
+            <input name="firstname" required maxlength="15" />
+          </div>
+          <div class="form-group">
+            <label>Last Name *</label>
+            <input name="lastname" required maxlength="15" />
+          </div>
+          <div class="form-group">
+            <label>DOB</label>
+            <input type="date" name="dob" id="dob" />
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" maxlength="40" />
+          </div>
+          <div class="form-group">
+            <label>Gender</label>
+            <select name="gender">
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input name="phone" id="phone" maxlength="11" placeholder="Numbers only" />
+          </div>
+          <div class="form-group">
+            <label>Country</label>
+            <input name="country" maxlength="30" />
+          </div>
+          <div class="form-group">
+            <label>State</label>
+            <input name="state" maxlength="30" />
+          </div>
+          <div class="form-group">
+            <label>City</label>
+            <input name="city" maxlength="30" />
+          </div>
+          <div class="form-group">
+            <label>Pincode</label>
+            <input name="pincode" id="pincode" maxlength="10" placeholder="Numbers only" />
+          </div>
+          <div class="form-group" style="grid-column:span 3;">
+            <label>Address</label>
+            <input name="address" maxlength="100" />
+          </div>
+
+          <div class="face-section">
+            <h3>👤 Face Registration (Required)</h3>
+            <p style="color:var(--text-muted);margin-bottom:15px;">Capture member's face for attendance check-in</p>
+            <div id="faceStatus" class="face-status info">Click "Start Camera" to begin face capture</div>
+            <div class="video-container" id="videoContainer">
+              <video id="video" autoplay muted playsinline webkit-playsinline></video>
+              <canvas id="overlay"></canvas>
+            </div>
+            <div style="text-align:center;">
+              <button type="button" id="startCameraBtn" class="btn-face primary">📷 Start Camera</button>
+              <button type="button" id="captureFaceBtn" class="btn-face primary" style="display:none;">📸 Capture Face</button>
+              <button type="button" id="retakeFaceBtn" class="btn-face primary" style="display:none;">🔄 Retake</button>
+            </div>
+            <input type="hidden" name="face_descriptor" id="faceDescriptor" />
+          </div>
+        </div>
+        <button type="submit" class="btn-primary" id="submitBtn" disabled>Add Member</button>
+      </form>
+    </div>
+  </div>
+  <div class="footer">&copy; 2025 Biboy Fitness Management System</div>
+
+  <script>
+    // Block spaces on ALL text/email inputs
+    document.querySelectorAll('#memberForm input[type="text"], #memberForm input[type="email"], #memberForm input:not([type])').forEach(input => {
+        input.addEventListener('keydown', e => {
+            if (e.key === ' ' || e.code === 'Space') e.preventDefault();
+        });
+        input.addEventListener('input', function () {
+            this.value = this.value.replace(/\s/g, '');
+        });
+    });
+
+    // Phone & Pincode — numbers only
+    ['phone','pincode'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('keydown', e => {
+            const allowed = ['Backspace','Delete','Tab','ArrowLeft','ArrowRight','Home','End'];
+            if (!allowed.includes(e.key) && !/^\d$/.test(e.key)) e.preventDefault();
+        });
+        el.addEventListener('input', function () { this.value = this.value.replace(/\D/g, ''); });
+    });
+
+    // DOB — no future date
+    document.getElementById('dob').max = new Date().toISOString().split('T')[0];
+
+    // Face Recognition
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('overlay');
+    const videoContainer = document.getElementById('videoContainer');
+    const faceStatus = document.getElementById('faceStatus');
+    const startCameraBtn = document.getElementById('startCameraBtn');
+    const captureFaceBtn = document.getElementById('captureFaceBtn');
+    const retakeFaceBtn = document.getElementById('retakeFaceBtn');
+    const faceDescriptorInput = document.getElementById('faceDescriptor');
+    const submitBtn = document.getElementById('submitBtn');
+    let stream = null, modelsLoaded = false;
+    const MODEL_URL = '/static/models/';
+
+    faceStatus.textContent = '⏳ Loading face detection models...';
+
+    async function loadModels() {
+      try {
+        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+        modelsLoaded = true;
+        faceStatus.textContent = '✅ Face detection ready! Click "Start Camera"';
+        faceStatus.className = 'face-status success';
+      } catch (err) {
+        faceStatus.textContent = '❌ Failed loading face models';
+        faceStatus.className = 'face-status error';
+      }
+    }
+    loadModels();
+
+    startCameraBtn.addEventListener('click', async () => {
+      if (!modelsLoaded) { alert('Models still loading, please wait...'); return; }
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+        videoContainer.classList.add('active');
+        startCameraBtn.style.display = 'none';
+        captureFaceBtn.style.display = 'inline-block';
+        faceStatus.textContent = '📷 Camera active. Click "Capture Face"';
+        faceStatus.className = 'face-status info';
+        detectFace();
+      } catch (err) { alert('Camera permission denied'); }
+    });
+
+    async function detectFace() {
+      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      const interval = setInterval(async () => {
+        if (!stream) { clearInterval(interval); return; }
+        const d = await faceapi.detectAllFaces(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks();
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        faceapi.draw.drawDetections(canvas, d);
+        faceapi.draw.drawFaceLandmarks(canvas, d);
+      }, 100);
+    }
+
+    captureFaceBtn.addEventListener('click', async () => {
+      faceStatus.textContent = '⏳ Capturing face...';
+      faceStatus.className = 'face-status info';
+      const detection = await faceapi.detectSingleFace(video, new faceapi.TinyFaceDetectorOptions()).withFaceLandmarks().withFaceDescriptor();
+      if (!detection) { alert('No face detected'); return; }
+      faceDescriptorInput.value = JSON.stringify(Array.from(detection.descriptor));
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      videoContainer.classList.remove('active');
+      captureFaceBtn.style.display = 'none';
+      retakeFaceBtn.style.display = 'inline-block';
+      faceStatus.textContent = '✅ Face captured! You can now submit.';
+      faceStatus.className = 'face-status success';
+      submitBtn.disabled = false;
+    });
+
+    retakeFaceBtn.addEventListener('click', () => {
+      faceDescriptorInput.value = '';
+      submitBtn.disabled = true;
+      retakeFaceBtn.style.display = 'none';
+      startCameraBtn.style.display = 'inline-block';
+      faceStatus.textContent = 'Click "Start Camera" to capture again';
+      faceStatus.className = 'face-status info';
+    });
+
+    document.getElementById('memberForm').addEventListener('submit', e => {
+      if (!faceDescriptorInput.value) { e.preventDefault(); alert('Please capture face first'); }
+    });
+  </script>
+</body>
+</html>

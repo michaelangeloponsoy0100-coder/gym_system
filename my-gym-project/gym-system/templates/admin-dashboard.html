@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Biboy Fitness</title>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById("sidebar").classList.toggle("active");
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-dark: #0b1c2d;
+            --card-dark: #12263f;
+            --blue-main: #1e88e5;
+            --blue-light: #64b5f6;
+            --text-light: #e3f2fd;
+            --text-muted: #90caf9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        /* HEADER */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(135deg, #0d47a1, #1e88e5);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .menu-toggle {
+            font-size: 26px;
+            cursor: pointer;
+            margin-right: 15px;
+            color: white;
+        }
+
+        .header-brand {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            letter-spacing: 1px;
+        }
+
+        .logout {
+            margin-left: auto;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .logout:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            position: fixed;
+            top: 60px;
+            left: 0;
+            width: 230px;
+            height: calc(100% - 60px);
+            background: var(--card-dark);
+            padding: 20px 10px;
+            transition: transform 0.3s ease;
+            z-index: 999;
+            border-right: 1px solid rgba(30, 136, 229, 0.2);
+        }
+
+        .sidebar a {
+            display: block;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar a:hover, .sidebar a.active {
+            background: var(--blue-main);
+            color: white;
+            transform: translateX(6px);
+            box-shadow: 0 4px 15px rgba(30, 136, 229, 0.3);
+        }
+
+        /* MAIN CONTENT */
+        .main {
+            margin-left: 230px;
+            padding: 100px 40px 40px;
+            min-height: 100vh;
+            background: radial-gradient(circle at top right, rgba(30, 136, 229, 0.1), transparent);
+        }
+
+        .welcome-section {
+            margin-bottom: 40px;
+        }
+
+        .welcome-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .welcome-subtitle {
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        /* DASHBOARD CARDS */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .stat-card {
+            background: rgba(30, 136, 229, 0.15);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid rgba(30, 136, 229, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(30, 136, 229, 0.2);
+            border-color: var(--blue-light);
+        }
+
+        .stat-card h3 {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card .number {
+            font-size: 48px;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 0 20px rgba(30, 136, 229, 0.5);
+        }
+
+        .stat-card .footer-text {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--blue-light);
+        }
+
+        /* FOOTER */
+        .footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-muted);
+            font-size: 13px;
+            margin-top: auto;
+        }
+
+        /* RESPONSIVENESS */
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.active { transform: translateX(0); }
+            .main { margin-left: 0; padding: 100px 20px 20px; }
+            .welcome-title { font-size: 28px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <span class="menu-toggle" onclick="toggleSidebar()">☰</span>
+        <span class="header-brand">BIBOY FITNESS</span>
+        <a class="logout" href="/">Logout</a>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+        <a href="/members">🏋️ Members</a>
+        <a href="/plans">📋 Accounts</a>
+        <a href="/attendance">🕒 Attendance</a>
+        <a href="/billing">💳 Billing</a>
+        <a href="/coaches">👨‍🏫 Coaches</a>
+    </div>
+
+    <div class="main">
+        <div class="welcome-section">
+            <h1 class="welcome-title">Welcome back, Admin! 👋</h1>
+            <p class="welcome-subtitle">Here's what's happening in Biboy Fitness today.</p>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <h3>Total Registered Members</h3>
+                <div class="number" id="totalMembers">--</div>
+                <div class="footer-text">Manage all your athletes in one place</div>
+            </div>
+
+            <div class="stat-card">
+                <h3>System Status</h3>
+                <div class="number" style="font-size: 24px; color: #4caf50;">ONLINE</div>
+                <div class="footer-text">All systems are running smoothly</div>
+            </div>
+        </div>
+
+        <div class="footer">© 2025 Biboy Fitness Management System</div>
+    </div>
+
+    <script>
+        // Simulan ang pag-load ng data pagbukas ng page
+        async function loadDashboardStats() {
+            try {
+                // Palitan itong URL depende sa API endpoint mo
+                const response = await fetch('/api/members');
+                const data = await response.json();
+                
+                // I-update ang number sa card
+                const total = data.members ? data.members.length : 0;
+                document.getElementById('totalMembers').textContent = total;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+                // Fallback kung walang API (para sa testing)
+                document.getElementById('totalMembers').textContent = "128"; 
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', loadDashboardStats);
+    </script>
+</body>
+</html>

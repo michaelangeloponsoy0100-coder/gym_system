@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>User Dashboard - Biboy Fitness</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ===== DARK BLUE THEME ===== */
+:root {
+    --bg-dark: #0b1c2d;
+    --card-dark: #12263f;
+    --blue-main: #1e88e5;
+    --blue-light: #64b5f6;
+    --text-light: #e3f2fd;
+    --text-muted: #90caf9;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg-dark);
+    color: var(--text-light);
+    font-family: 'Segoe UI', sans-serif;
+}
+
+/* ===== HEADER ===== */
+.header {
+    position: fixed;
+    top: 0;
+    width: 100%;
+    height: 60px;
+    background: linear-gradient(135deg, #0d47a1, #1e88e5);
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    z-index: 1000;
+}
+
+.header-brand {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.logout {
+    margin-left: auto;
+    color: white;
+    text-decoration: none;
+}
+
+/* ===== MENU ===== */
+.menu {
+    position: fixed;
+    top: 60px;
+    width: 100%;
+    background: var(--card-dark);
+    padding: 15px 20px;
+    display: flex;
+    gap: 25px;
+    z-index: 999;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+
+.menu a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: bold;
+    padding: 8px 16px;
+    border-radius: 8px;
+}
+
+.menu a:hover,
+.menu a.active {
+    background: var(--blue-main);
+    color: white;
+}
+
+/* ===== MAIN ===== */
+.main {
+    padding: 140px 25px 80px;
+}
+
+/* ===== TABLE ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card-dark);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+th {
+    background: linear-gradient(135deg, #1e88e5, #64b5f6);
+    color: white;
+}
+
+tr:hover {
+    background: rgba(30,136,229,0.1);
+}
+
+/* ===== BUTTON ===== */
+.btn {
+    background: linear-gradient(135deg, #1e88e5, #64b5f6);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* ===== FACE BOX ===== */
+.face-box {
+    background: var(--card-dark);
+    padding: 25px;
+    border-radius: 12px;
+    max-width: 420px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+}
+
+video {
+    width: 100%;
+    border-radius: 10px;
+    border: 2px solid var(--blue-main);
+}
+
+/* ===== MESSAGE ===== */
+.message {
+    background: var(--card-dark);
+    padding: 15px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.message.success { border-left: 4px solid #2ecc71; }
+.message.error { border-left: 4px solid #e74c3c; }
+
+/* ===== FOOTER ===== */
+.footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background: var(--card-dark);
+    text-align: center;
+    padding: 12px;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <strong class="header-brand">Biboy Fitness</strong>
+    <a class="logout" href="/">Logout</a>
+</div>
+
+<!-- MENU -->
+<div class="menu">
+    <a href="/dashboard?user={{.User}}&section=attendance"
+       class="{{if eq .Section "attendance"}}active{{end}}">
+       🕒 Attendance
+    </a>
+
+    <a href="/dashboard?user={{.User}}&section=billing"
+       class="{{if eq .Section "billing"}}active{{end}}">
+       💳 Billing
+    </a>
+
+    <a href="/dashboard?user={{.User}}&section=coaches"
+       class="{{if eq .Section "coaches"}}active{{end}}">
+       👨‍🏫 Coaches
+    </a>
+</div>
+
+<div class="main">
+
+<!-- ================= ATTENDANCE ================= -->
+{{if eq .Section "attendance"}}
+<h2>Your Attendance</h2>
+
+{{if .Message}}
+<div class="message success">{{.Message}}</div>
+{{end}}
+
+<!-- FACE CHECK-IN -->
+<div class="face-box">
+    <h3>🎯 Face Recognition Check-in</h3>
+
+    {{if .CheckedInToday}}
+        <div class="message error">You already checked in today</div>
+    {{else}}
+        <video id="video" autoplay></video>
+        <canvas id="canvas" style="display:none"></canvas>
+        <br><br>
+        <button class="btn" onclick="captureFace('{{.User}}')">📸 Scan Face</button>
+    {{end}}
+</div>
+
+<br><br>
+
+<table>
+<tr>
+    <th>Date</th>
+    <th>Time</th>
+</tr>
+
+{{range .Attendance}}
+<tr>
+    <td>{{.Date}}</td>
+    <td>{{.Time}}</td>
+</tr>
+{{else}}
+<tr>
+    <td colspan="2">No attendance record yet</td>
+</tr>
+{{end}}
+</table>
+{{end}}
+
+<!-- ================= BILLING ================= -->
+{{if eq .Section "billing"}}
+<h2>Your Billing</h2>
+
+<table>
+<tr>
+    <th>Base Amount</th>
+    <th>Penalty</th>
+    <th>Total Amount</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+
+{{range .Bills}}
+<tr>
+<!-- Base Amount -->
+<td>₱{{printf "%.2f" .Amount}}</td>
+
+<!-- Penalty -->
+<td>
+    {{if gt .PenaltyAmount 0.0}}
+    <span style="color:#e74c3c;font-weight:bold">+₱{{printf "%.2f" .PenaltyAmount}}</span>
+    {{else}}
+    <span style="color:#95a5a6;">₱0.00</span>
+    {{end}}
+</td>
+
+<!-- Total Amount -->
+<td style="font-weight:bold; font-size:16px;">
+    ₱{{printf "%.2f" .TotalAmount}}
+</td>
+
+<!-- Status -->
+<td>
+{{if eq .Status "Paid"}}
+<span style="color:#2ecc71;font-weight:bold">✓ Paid</span>
+{{else}}
+<span style="color:#f39c12;font-weight:bold">⚠ Unpaid</span>
+{{end}}
+</td>
+
+<!-- Action -->
+<td>
+{{if eq .Status "Unpaid"}}
+<button class="btn" 
+        data-amount="{{printf "%.2f" .TotalAmount}}" 
+        data-bill-id="{{.ID}}" 
+        onclick="showPaymentOptions(this.dataset.amount, this.dataset.billId)">
+    Pay ₱{{printf "%.2f" .TotalAmount}}
+</button>
+{{else}}
+-
+{{end}}
+</td>
+</tr>
+{{end}}
+</table>
+
+<!-- Payment Modal -->
+<div id="paymentModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:2000; align-items:center; justify-content:center;">
+    <div style="background:var(--card-dark); padding:30px; border-radius:12px; max-width:400px; text-align:center;">
+        <h3>Select Payment Method</h3>
+        <p id="paymentAmount" style="font-size:24px; color:var(--blue-light); font-weight:bold;"></p>
+        
+        <button class="btn" style="width:100%; margin:10px 0;" onclick="selectPayment('cash')">
+            💵 Cash
+        </button>
+        
+        <button class="btn" style="width:100%; margin:10px 0;" onclick="selectPayment('gcash')">
+            📱 GCash
+        </button>
+        
+        <button class="btn" id="confirmPaymentBtn" style="width:100%; margin:10px 0; background:#2ecc71; display:none;" onclick="confirmPayment()">
+            ✓ Confirm Payment
+        </button>
+        
+        <button class="btn" style="width:100%; margin:10px 0; background:#e74c3c;" onclick="closePaymentModal()">
+            ✕ Cancel
+        </button>
+        
+        <!-- GCash QR Code -->
+        <div id="gcashQR" style="display:none; margin-top:20px;">
+            <h4>Scan GCash QR Code</h4>
+            <img src="/static/images/boy.png" alt="GCash QR" style="width:250px; border:2px solid var(--blue-main); border-radius:10px;">
+            <p style="font-size:12px; color:var(--text-muted);">After payment, please show receipt to staff</p>
+        </div>
+    </div>
+</div>
+{{end}}
+
+<!-- ================= COACHES ================= -->
+<!-- ================= COACHES ================= -->
+{{if eq .Section "coaches"}}
+<h2>Our Coaches</h2>
+
+{{if .Message}}
+<div class="message success">{{.Message}}</div>
+{{end}}
+
+<table>
+<tr>
+    <th>Name</th>
+    <th>Specialization</th>
+    <th>Phone</th>
+    <th>Email</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+
+{{range .Coaches}}
+<tr>
+    <td>{{.Name}}</td>
+    <td>{{.Specialization}}</td>
+    <td>{{.Phone}}</td>
+    <td>{{.Email}}</td>
+    <td>
+        {{if .IsBooked}}
+        <span style="color:#e74c3c;font-weight:bold">🔒 Unavailable</span>
+        {{else}}
+        <span style="color:#2ecc71;font-weight:bold">✓ Available</span>
+        {{end}}
+    </td>
+    <td>
+        {{if .IsBooked}}
+        <button class="btn" disabled style="background:#555; cursor:not-allowed;">Unavailable</button>
+        {{else}}
+        <button class="btn" onclick="bookCoach('{{.Name}}', '{{.Specialization}}')">Book Coach</button>
+        {{end}}
+    </td>
+</tr>
+{{else}}
+<tr>
+    <td colspan="6">No coaches available</td>
+</tr>
+{{end}}
+</table>
+
+<!-- Booking Modal -->
+<div id="coachBookingModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:2000; align-items:center; justify-content:center;">
+    <div style="background:var(--card-dark); padding:30px; border-radius:12px; max-width:500px; width:90%; text-align:center;">
+        <h3>Book a Coach</h3>
+        <p id="coachInfo" style="font-size:18px; color:var(--blue-light); font-weight:bold; margin:20px 0;"></p>
+        
+        <div style="text-align:left; margin:20px 0;">
+            <label style="display:block; margin-bottom:5px; color:var(--text-light);">Select Date:</label>
+            <input type="date" id="bookingDate" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--blue-main); background:var(--bg-dark); color:var(--text-light);">
+        </div>
+        
+        <div style="text-align:left; margin:20px 0;">
+            <label style="display:block; margin-bottom:5px; color:var(--text-light);">Select Time:</label>
+            <select id="bookingTime" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--blue-main); background:var(--bg-dark); color:var(--text-light);">
+                <option value="">Choose time...</option>
+                <option value="06:00">6:00 AM</option>
+                <option value="07:00">7:00 AM</option>
+                <option value="08:00">8:00 AM</option>
+                <option value="09:00">9:00 AM</option>
+                <option value="10:00">10:00 AM</option>
+                <option value="11:00">11:00 AM</option>
+                <option value="14:00">2:00 PM</option>
+                <option value="15:00">3:00 PM</option>
+                <option value="16:00">4:00 PM</option>
+                <option value="17:00">5:00 PM</option>
+                <option value="18:00">6:00 PM</option>
+            </select>
+        </div>
+        
+        <div style="text-align:left; margin:20px 0;">
+            <label style="display:block; margin-bottom:5px; color:var(--text-light);">Notes (optional):</label>
+            <textarea id="bookingNotes" rows="3" placeholder="Any specific goals or concerns..." style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--blue-main); background:var(--bg-dark); color:var(--text-light);"></textarea>
+        </div>
+        
+        <button class="btn" style="width:100%; margin:10px 0; background:#2ecc71;" onclick="confirmCoachBooking()">
+            ✓ Confirm Booking
+        </button>
+        
+        <button class="btn" style="width:100%; margin:10px 0; background:#e74c3c;" onclick="closeCoachBookingModal()">
+            ✕ Cancel
+        </button>
+    </div>
+</div>
+{{end}}
+
+</div>
+
+<div class="footer">
+© 2025 Biboy Fitness Management System
+</div>
+
+<script>
+var video = document.getElementById("video");
+var streamReady = false;
+var currentAmount = 0;
+var currentBillId = 0;
+var currentPaymentMethod = '';
+var currentCoachName = '';
+var currentCoachSpec = '';
+
+if (video) {
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(function(stream) {
+            video.srcObject = stream;
+            video.onloadedmetadata = function() {
+                video.play();
+                streamReady = true;
+            };
+        })
+        .catch(function() {
+            alert("Camera access denied");
+        });
+}
+
+function captureFace(user) {
+    if (!streamReady) {
+        alert("Camera not ready");
+        return;
+    }
+
+    var canvas = document.getElementById("canvas");
+    var ctx = canvas.getContext("2d");
+
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    ctx.drawImage(video, 0, 0);
+
+    canvas.toBlob(function(blob) {
+        if (!blob) {
+            alert("Failed to capture image");
+            return;
+        }
+
+        var formData = new FormData();
+        formData.append("image", blob, "face.jpg");
+
+        fetch("/api/face-checkin?user=" + encodeURIComponent(user), {
+            method: "POST",
+            body: formData
+        })
+        .then(function(res) {
+            var contentType = res.headers.get("content-type");
+            if (!contentType || !contentType.includes("application/json")) {
+                throw new Error("Server returned HTML instead of JSON. Check your routes.");
+            }
+            return res.json().then(function(data) {
+                return { ok: res.ok, data: data };
+            });
+        })
+        .then(function(result) {
+            if (!result.ok) {
+                throw new Error(result.data.message || "Request failed");
+            }
+            alert(result.data.message || "Success");
+            if (result.data.success) {
+                location.reload();
+            }
+        })
+        .catch(function(err) {
+            console.error("Face checkin error:", err);
+            alert("Error: " + err.message);
+        });
+    }, "image/jpeg");
+}
+
+function showPaymentOptions(amount, billId) {
+    currentAmount = parseFloat(amount);
+    currentBillId = parseInt(billId);
+    var paymentAmount = document.getElementById('paymentAmount');
+    var paymentModal = document.getElementById('paymentModal');
+    var gcashQR = document.getElementById('gcashQR');
+    var confirmBtn = document.getElementById('confirmPaymentBtn');
+    
+    if (paymentAmount) {
+        paymentAmount.textContent = '₱' + currentAmount.toFixed(2);
+    }
+    if (paymentModal) {
+        paymentModal.style.display = 'flex';
+    }
+    if (gcashQR) {
+        gcashQR.style.display = 'none';
+    }
+    if (confirmBtn) {
+        confirmBtn.style.display = 'none';
+    }
+}
+
+function closePaymentModal() {
+    var paymentModal = document.getElementById('paymentModal');
+    var gcashQR = document.getElementById('gcashQR');
+    var confirmBtn = document.getElementById('confirmPaymentBtn');
+    
+    if (paymentModal) {
+        paymentModal.style.display = 'none';
+    }
+    if (gcashQR) {
+        gcashQR.style.display = 'none';
+    }
+    if (confirmBtn) {
+        confirmBtn.style.display = 'none';
+    }
+    currentPaymentMethod = '';
+}
+
+function selectPayment(method) {
+    currentPaymentMethod = method;
+    var confirmBtn = document.getElementById('confirmPaymentBtn');
+    
+    if (method === 'cash') {
+        var gcashQR = document.getElementById('gcashQR');
+        if (gcashQR) {
+            gcashQR.style.display = 'none';
+        }
+        if (confirmBtn) {
+            confirmBtn.style.display = 'block';
+        }
+    } else if (method === 'gcash') {
+        var gcashQR = document.getElementById('gcashQR');
+        if (gcashQR) {
+            gcashQR.style.display = 'block';
+        }
+        if (confirmBtn) {
+            confirmBtn.style.display = 'block';
+        }
+    }
+}
+
+function confirmPayment() {
+    if (!currentBillId || !currentPaymentMethod) {
+        alert('Invalid payment information');
+        return;
+    }
+    
+    if (!confirm('Confirm payment of ₱' + currentAmount.toFixed(2) + '?')) {
+        return;
+    }
+    
+    fetch('/api/confirm-payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            // DAPAT "billing_id" ito para mag-match sa Go struct mo
+            billing_id: parseInt(currentBillId), 
+            payment_method: currentPaymentMethod
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert('Payment Successful!');
+            location.reload(); // Magre-refresh ang page at magbabago na ang "Unpaid" sa "Paid"
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(err => {
+        console.error('Error:', err);
+        alert('Connection Error');
+    });
+}
+
+// Coach Booking Functions
+function bookCoach(coachName, specialization) {
+    currentCoachName = coachName;
+    currentCoachSpec = specialization;
+    
+    var coachInfo = document.getElementById('coachInfo');
+    var modal = document.getElementById('coachBookingModal');
+    var dateInput = document.getElementById('bookingDate');
+    
+    if (coachInfo) {
+        coachInfo.textContent = coachName + ' - ' + specialization;
+    }
+    
+    // Set minimum date to today
+    if (dateInput) {
+        var today = new Date().toISOString().split('T')[0];
+        dateInput.setAttribute('min', today);
+        dateInput.value = today;
+    }
+    
+    if (modal) {
+        modal.style.display = 'flex';
+    }
+}
+
+function closeCoachBookingModal() {
+    var modal = document.getElementById('coachBookingModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+    
+    // Clear form
+    document.getElementById('bookingDate').value = '';
+    document.getElementById('bookingTime').value = '';
+    document.getElementById('bookingNotes').value = '';
+}
+
+function confirmCoachBooking() {
+    var bookingDate = document.getElementById('bookingDate').value;
+    var bookingTime = document.getElementById('bookingTime').value;
+    var bookingNotes = document.getElementById('bookingNotes').value;
+    
+    if (!bookingDate || !bookingTime) {
+        alert('Please select date and time');
+        return;
+    }
+    
+    var userParam = new URLSearchParams(window.location.search).get('user');
+    
+    fetch('/api/book-coach', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            username: userParam,
+            coach_name: currentCoachName,
+            booking_date: bookingDate,
+            booking_time: bookingTime,
+            notes: bookingNotes
+        })
+    })
+    .then(function(res) {
+        return res.json();
+    })
+    .then(function(data) {
+        if (data.success) {
+            alert('Coach booked successfully! Coach will contact you soon.');
+            closeCoachBookingModal();
+            location.reload();
+        } else {
+            alert('Error: ' + (data.message || 'Booking failed'));
+        }
+    })
+    .catch(function(err) {
+        console.error('Booking error:', err);
+        alert('Error booking coach');
+    });
+}
+</script>
+
+</body>
+</html>

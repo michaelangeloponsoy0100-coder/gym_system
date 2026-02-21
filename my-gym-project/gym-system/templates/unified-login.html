@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Gym Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0066cc 0%, #0099ff 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 420px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #0066cc 0%, #0099ff 100%);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .login-header h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .gym-icon {
+            width: 60px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 30px;
+        }
+
+        .login-body {
+            padding: 40px 30px;
+        }
+
+        .alert {
+            background: #fee;
+            color: #c33;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border-left: 4px solid #c33;
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 18px;
+        }
+
+        .char-count {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 11px;
+            color: #aaa;
+            pointer-events: none;
+        }
+
+        .char-count.near-limit {
+            color: #e67e22;
+        }
+
+        .char-count.at-limit {
+            color: #c33;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 50px 14px 45px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #0066cc;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(0, 102, 204, 0.1);
+        }
+
+        .form-group input::placeholder {
+            color: #aaa;
+        }
+
+        .field-hint {
+            font-size: 11px;
+            color: #999;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #0066cc 0%, #0099ff 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 102, 204, 0.4);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        .features {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .feature {
+            text-align: center;
+            flex: 1;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #0066cc 0%, #0099ff 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            color: white;
+            font-size: 18px;
+        }
+
+        .feature span {
+            font-size: 12px;
+            color: #666;
+        }
+
+        @media (max-width: 480px) {
+            .login-container { margin: 10px; }
+            .login-header { padding: 30px 20px; }
+            .login-body { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-header">
+            <div class="gym-icon">💪</div>
+            <h2>Biboy Fitness</h2>
+            <p>Build Your Fitness Journey</p>
+        </div>
+
+        <div class="login-body">
+            {{if .Message}}
+            <div class="alert">
+                ⚠️ {{.Message}}
+            </div>
+            {{end}}
+
+            <form action="/login" method="POST" id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">👤</span>
+                        <input 
+                            type="text" 
+                            id="username"
+                            name="username" 
+                            placeholder="Enter your username" 
+                            required
+                            maxlength="40"
+                            autocomplete="username"
+                        >
+                        <span class="char-count" id="usernameCount">0/40</span>
+                    </div>
+                    <span class="field-hint">Max 40 characters, no spaces allowed</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input 
+                            type="password" 
+                            id="password"
+                            name="password" 
+                            placeholder="Enter your password" 
+                            required
+                            maxlength="15"
+                            autocomplete="current-password"
+                        >
+                        <span class="char-count" id="passwordCount">0/15</span>
+                    </div>
+                    <span class="field-hint">Max 15 characters, no spaces allowed</span>
+                </div>
+
+                <button type="submit" class="btn-login">
+                    Sign In
+                </button>
+            </form>
+
+            <div style="text-align: center; margin-top: 15px;">
+                <a href="/forgot-password" style="color: #e94560; font-size: 14px; text-decoration: none;">Forgot Password?</a>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <div class="feature-icon">🏋️</div>
+                    <span>Track</span>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">📊</div>
+                    <span>Manage</span>
+                </div>
+                <div class="feature">
+                    <div class="feature-icon">💳</div>
+                    <span>Billing</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // AUTO-CLEAR PASSWORD IF INVALID CREDENTIALS
+        // =============================================
+        window.addEventListener('DOMContentLoaded', function () {
+            const urlParams = new URLSearchParams(window.location.search);
+            const msg = urlParams.get('msg');
+
+            // Kung may error message (Invalid credentials), i-clear ang password field
+            if (msg && msg.toLowerCase().includes('invalid')) {
+                const passwordField = document.getElementById('password');
+                if (passwordField) {
+                    passwordField.value = '';
+                    updateCharCount(passwordField, 'passwordCount', 15);
+                }
+            }
+        });
+
+        // =============================================
+        // NO SPACE ALLOWED — BLOCK SPACE KEY
+        // =============================================
+        function blockSpaces(e) {
+            if (e.key === ' ' || e.code === 'Space') {
+                e.preventDefault();
+            }
+        }
+
+        // Also strip spaces if pasted
+        function stripSpaces(e) {
+            setTimeout(() => {
+                e.target.value = e.target.value.replace(/\s/g, '');
+                updateCharCount(e.target, e.target.id === 'username' ? 'usernameCount' : 'passwordCount',
+                    e.target.id === 'username' ? 40 : 15);
+            }, 0);
+        }
+
+        // =============================================
+        // CHARACTER COUNTER
+        // =============================================
+        function updateCharCount(input, counterId, maxLen) {
+            const counter = document.getElementById(counterId);
+            const len = input.value.length;
+            counter.textContent = len + '/' + maxLen;
+
+            counter.classList.remove('near-limit', 'at-limit');
+            if (len >= maxLen) {
+                counter.classList.add('at-limit');
+            } else if (len >= maxLen * 0.8) {
+                counter.classList.add('near-limit');
+            }
+        }
+
+        // USERNAME field
+        const usernameField = document.getElementById('username');
+        usernameField.addEventListener('keydown', blockSpaces);
+        usernameField.addEventListener('input', stripSpaces);
+        usernameField.addEventListener('input', function () {
+            updateCharCount(this, 'usernameCount', 40);
+        });
+
+        // PASSWORD field
+        const passwordField = document.getElementById('password');
+        passwordField.addEventListener('keydown', blockSpaces);
+        passwordField.addEventListener('input', stripSpaces);
+        passwordField.addEventListener('input', function () {
+            updateCharCount(this, 'passwordCount', 15);
+        });
+    </script>
+</body>
+</html>
